@@ -1,0 +1,71 @@
+text,labels
+"My roommate used my laptop again without asking and I'm so done with it",anger
+"I told them three times and they still didn't listen to me",anger
+"He took credit for my work in front of the whole team",anger
+"I snapped at mum today, everything is getting on my nerves",anger
+"It's not fair that I always have to clean up after everyone",anger
+"They cancelled on me an hour before, who does that",anger
+"I'm not okay with how she spoke to me",anger
+"The landlord is keeping our deposit for no reason and I'm fuming",anger
+"I failed the driving test because the examiner was rude, I'm furious and gutted","anger,sadness"
+"She lied to me again. I'm hurt but mostly I'm angry","anger,sadness"
+"My results come out tomorrow and I can't sleep",fear
+"I keep checking my phone in case the hospital calls",fear
+"What if I move to a new city and nobody likes me",fear
+"My hands were shaking before I went on stage",fear
+"I'm not ready for this interview at all and it's in two hours",fear
+"I heard footsteps behind me the whole way home",fear
+"I keep worrying that I'll lose my job",fear
+"Every time the boss says can we talk my stomach drops",fear
+"I'm scared of ending up alone and it makes me want to cry","fear,sadness"
+"First day at college tomorrow, excited but also really nervous","fear,joy"
+"Finally finished the project and it actually works",joy
+"Had the best evening with my cousins, we laughed for hours",joy
+"I got the internship!!",joy
+"Today was not bad at all, I actually enjoyed it",joy
+"The rain, a cup of chai and nothing to do. Perfect",joy
+"I'm not anxious about it anymore, it feels like a weight is gone",joy
+"I ran five kilometres without stopping for the first time",joy
+"So thankful for how this week turned out",joy
+"I'm proud of myself for speaking up in class",joy
+"Things are finally starting to look up",joy
+"My little sister drew me a card and I will keep it forever",love
+"I miss him already and he only left this morning","love,sadness"
+"Dad stayed up all night with me when I was ill, I'm lucky to have him","love,joy"
+"I think I'm falling for her",love
+"Holding my nephew for the first time melted my heart","love,joy"
+"She remembered how I take my coffee. I adore her",love
+"I just want to take care of my grandparents the way they took care of me",love
+"Ten years together and I still look for him in every room",love
+"My dog waits at the door for me every day, I love that little guy",love
+"I hope she knows how much she means to me",love
+"Nobody remembered my birthday",sadness
+"I ate lunch alone again today",sadness
+"It's been a year since we lost him and the house still feels empty",sadness
+"I didn't get in. I really thought I would",sadness
+"I don't enjoy the things I used to enjoy",sadness
+"We don't talk anymore and I don't know why",sadness
+"I let everyone down",sadness
+"I cried in the bathroom at work and then went back to my desk",sadness
+"I smiled all day but I wasn't happy",sadness
+"I should have called her before she moved away, I regret it so much",sadness
+"I opened the door and everyone I know was standing there","surprise,joy"
+"I ran into my school teacher in another country, what are the odds",surprise
+"Turns out my quiet neighbour used to be a famous singer",surprise
+"He proposed today and I had no idea it was coming","surprise,joy"
+"I never thought I would hear from her again and then she just called",surprise
+"I looked at the bill and my jaw dropped",surprise
+"Out of nowhere they told us the office is closing","surprise,sadness"
+"I just realised I've been saying her name wrong for two years",surprise
+"The test was so easy, that was not what I expected",surprise
+"There was a parcel for me and I still can't work out who sent it",surprise
+"Woke up at seven, had breakfast and took the bus",neutral
+"Need to buy a new charger this week",neutral
+"The meeting got moved to Thursday",neutral
+"I had rice and dal for dinner",neutral
+"Spent the afternoon sorting my files",neutral
+"How do I export my entries from this app?",neutral
+"It rained in the morning and cleared up by noon",neutral
+"I have two assignments, one for maths and one for history",neutral
+"Can you remind me what box breathing is?",neutral
+"Took the car for a service and picked it up at five",neutral

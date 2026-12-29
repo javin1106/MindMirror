@@ -1,50 +1,36 @@
-import numpy as np
-import pickle
-import tensorflow as tf
-from tensorflow.keras.preprocessing.sequence import pad_sequences
+import os
+
+import torch
+from transformers import AutoModelForSequenceClassification, DistilBertTokenizerFast
+
+LOCAL_MODEL = "artifacts/emotion_model"
+MAX_LEN = 128
+
 
 class EmotionDetector:
-    def __init__(self, model_path: str, tokenizer_path: str, label_path: str):
-        self.max_len = 50
-        self.model = tf.keras.models.load_model(model_path)
+    """Fine-tuned DistilBERT (see notebooks/finetune.ipynb): 6 emotions + neutral."""
 
-        with open(tokenizer_path, 'rb') as f:
-            self.tokenizer = pickle.load(f)
-        
-        with open(label_path, 'rb') as f:
-            self.label_classes = pickle.load(f)
-        
-    def preprocess(self, text: str):
-        text = text.lower().strip()
-        seq = self.tokenizer.texts_to_sequences([text])
-        padded = pad_sequences(seq, padding = "post", maxlen = self.max_len)
-        return padded
+    def __init__(self, model_path: str | None = None):
+        # the model is too big for GitHub: use the local folder when it exists,
+        # otherwise the Hugging Face repo named in EMOTION_MODEL
+        source = model_path or (LOCAL_MODEL if os.path.isdir(LOCAL_MODEL) else os.getenv("EMOTION_MODEL"))
+        if not source:
+            raise FileNotFoundError(
+                f"No emotion model: run notebooks/finetune.ipynb to create {LOCAL_MODEL}, "
+                "or set EMOTION_MODEL to a Hugging Face repo id"
+            )
+        self.tokenizer = DistilBertTokenizerFast.from_pretrained(source)
+        self.model = AutoModelForSequenceClassification.from_pretrained(source).eval()
 
     def predict(self, text: str) -> dict:
-        if not text or len(text.strip()) == 0:
-            return {
-                "label": "unknown",
-                "confidence": 0.0
-            }
-        
-        padded = self.preprocess(text)
-        proba = self.model.predict(padded, verbose = 1)[0]
-        max_index = int(np.argmax(proba))
-        confidence = float(proba[max_index])
-        label = str(self.label_classes[max_index])
+        """Return the strongest label (may be "neutral") and its probability."""
+        if not text or not text.strip():
+            return {"label": "neutral", "confidence": 0.0}
 
-        return {"label": label, "confidence": confidence}
-    
-#------------
-# For testing
-#------------
+        inputs = self.tokenizer(text, truncation=True, max_length=MAX_LEN,
+                                return_tensors="pt", return_token_type_ids=False)
+        with torch.no_grad():
+            probs = torch.sigmoid(self.model(**inputs).logits)[0]
 
-# detector = EmotionDetector(
-#     model_path="artifacts/model.keras",
-#     tokenizer_path="artifacts/tokenizer.pkl",
-#     label_path="artifacts/label_classes.pkl"
-# )
-
-# print(detector.predict("I feel completely drained and hopeless."))
-# print(detector.predict("I am so excited about my future!"))
-# print(detector.predict("I can't believe this happened."))
+        best = int(probs.argmax())
+        return {"label": self.model.config.id2label[best], "confidence": float(probs[best])}

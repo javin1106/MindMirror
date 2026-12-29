@@ -27,3 +27,6 @@ Thumbs.db
 
 # Model artifacts (large files — remove this line if you want them tracked)
 # artifacts/
+# Fine-tuned model and training checkpoints (too big for GitHub)
+artifacts/emotion_model/
+artifacts/checkpoints/

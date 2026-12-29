@@ -4,7 +4,17 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# plain chat model: no web search or other tools, so journal text stays in the prompt
+MODEL = "openai/gpt-oss-120b"
+# includes the model's hidden reasoning; reply length is set by the system prompts
+MAX_TOKENS = 1024
+HISTORY_LIMIT = 6
+
+
 class JournalLLM:
+    """Stateless on purpose: one instance is shared by all users, so conversation
+    history must be passed in by the caller and never stored here."""
+
     def __init__(self):
         # check st.secrets first (Streamlit Cloud), then .env / os env
         api_key = os.getenv("GROQ_API_KEY")
@@ -47,29 +57,33 @@ class JournalLLM:
         Do not mention these rules.
         """
 
-        self.history = []
-
-    def _add_to_history(self, role: str, content: str, emotion: str | None = None):
-        entry = {"role": role, "content": content}
-        if emotion:
-            entry["emotion"] = emotion
-        self.history.append(entry)
-        if len(self.history) > 6:
-            self.history = self.history[-6:]
-
-    def _build_history_text(self) -> str:
-        if not self.history:
+    def _build_history_text(self, history: list[dict] | None) -> str:
+        if not history:
             return "No previous conversation."
         lines = []
-        for item in self.history:
+        for item in history[-HISTORY_LIMIT:]:
             role = item["role"].capitalize()
-            emotion_tag = f" (emotion: {item['emotion']})" if "emotion" in item else ""
+            emotion_tag = f" (emotion: {item['emotion']})" if item.get("emotion") else ""
             lines.append(f"{role}{emotion_tag}: {item['content']}")
         return "\n".join(lines)
 
-    def generate_casual(self, user_input: str) -> str:
+    def _complete(self, system_prompt: str, prompt: str, temperature: float) -> str:
+        completion = self.client.chat.completions.create(
+            model=MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=temperature,
+            max_completion_tokens=MAX_TOKENS,
+            reasoning_effort="low",
+            include_reasoning=False,
+        )
+        return (completion.choices[0].message.content or "").strip()
+
+    def generate_casual(self, user_input: str, history: list[dict] | None = None) -> str:
         """For casual / non-emotional messages."""
-        history_text = self._build_history_text()
+        history_text = self._build_history_text(history)
 
         prompt = f"""
             Conversation history:
@@ -81,26 +95,12 @@ class JournalLLM:
             Respond warmly and encourage them to share their feelings.
         """
 
-        completion = self.client.chat.completions.create(
-            model="groq/compound",
-            messages=[
-                {"role": "system", "content": self.casual_system_prompt},
-                {"role": "user", "content": prompt}
-            ],
-            temperature=0.7,
-            max_tokens=150,
-        )
+        return self._complete(self.casual_system_prompt, prompt, temperature=0.7)
 
-        response_text = (completion.choices[0].message.content or "").strip()
-
-        self._add_to_history("user", user_input)
-        self._add_to_history("assistant", response_text)
-
-        return response_text
-
-    def generate(self, user_input: str, emotion: str, retrieved_chunks: list[dict]) -> str:
+    def generate(self, user_input: str, emotion: str, retrieved_chunks: list[dict],
+                 history: list[dict] | None = None) -> str:
         """For emotional messages — uses detection + retrieval."""
-        history_text = self._build_history_text()
+        history_text = self._build_history_text(history)
         knowledge_text = "\n".join(chunk["content"] for chunk in retrieved_chunks)
 
         prompt = f"""
@@ -118,19 +118,4 @@ class JournalLLM:
             Respond with grounded emotional reflection.
         """
 
-        completion = self.client.chat.completions.create(
-            model="groq/compound",
-            messages=[
-                {"role": "system", "content": self.emotional_system_prompt},
-                {"role": "user", "content": prompt}
-            ],
-            temperature=0.6,
-            max_tokens=200,
-        )
-
-        response_text = (completion.choices[0].message.content or "").strip()
-
-        self._add_to_history("user", user_input, emotion)
-        self._add_to_history("assistant", response_text)
-
-        return response_text
+        return self._complete(self.emotional_system_prompt, prompt, temperature=0.6)

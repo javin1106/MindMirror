@@ -10,11 +10,7 @@ def run_pipeline(entry: str):
     print("=" * 70)
 
     # 1️⃣ Load components
-    detector = EmotionDetector(
-        model_path="artifacts/model.keras",
-        tokenizer_path="artifacts/tokenizer.pkl",
-        label_path="artifacts/label_classes.pkl"
-    )
+    detector = EmotionDetector()
 
     retriever = Retriever("emotion_behaviour_data")  # or your knowledge_base path
     llm = JournalLLM()

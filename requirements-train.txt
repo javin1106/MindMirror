@@ -1,0 +1,12 @@
+# Only for training (notebooks/finetune.ipynb), not needed to run the app.
+# Install the GPU build of PyTorch first:
+#   pip install torch==2.12.1 --index-url https://download.pytorch.org/whl/cu126
+transformers
+datasets
+accelerate
+scikit-learn
+pandas
+ipykernel
+nbclient
+nbformat
+h5py
